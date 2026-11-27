@@ -164,9 +164,15 @@
   .facts li:last-child{border-bottom:none;padding-bottom:0}
   .facts span{color:var(--faint)}
   .facts b{font-weight:700}
+  .integrity{margin-top:16px;border:1px solid var(--stroke);border-radius:14px;background:rgba(0,0,0,.28);padding:12px 14px}
+  .integrity summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--dim);list-style:none}
+  .integrity summary::-webkit-details-marker{display:none}
+  .integrity summary::before{content:"▸ ";color:var(--faint)}
+  .integrity[open] summary::before{content:"▾ "}
+  .integrity summary:hover{color:var(--text)}
+  .integrity p{margin:10px 0 8px;font-size:12.5px;line-height:1.55;color:var(--faint)}
   .sha{
-    display:block;margin-top:16px;padding:12px 14px;border-radius:12px;background:rgba(0,0,0,.35);
-    border:1px solid var(--stroke);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    display:block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
     font-size:11.5px;line-height:1.5;color:var(--dim);word-break:break-all;
   }
 
@@ -325,7 +331,7 @@
       <div>
         <p class="eyebrow">Download</p>
         <h2>Prendi SevenNotes 7.0</h2>
-        <p>Compilata per Apple Silicon, macOS 14 Sonoma o successivo. Nessuna installazione complicata, nessun account da creare.</p>
+        <p>Compilata per Apple Silicon, macOS 14 Sonoma o successivo. Nessuna installazione complicata, nessun account da creare. Scarichi da questo indirizzo (<b>kairodev.it</b>): è quello, insieme al lucchetto HTTPS, a dire che il file è mio.</p>
         <a class="btn" href="download/SevenNotes-macOS.zip" download>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>
           Scarica SevenNotes.zip
@@ -339,7 +345,11 @@
           <li><span>Dimensione</span><b>1,9 MB</b></li>
           <li><span>Aggiornato</span><b>27 novembre 2026</b></li>
         </ul>
-        <span class="sha" id="sha">SHA-256: calcolo…</span>
+        <details class="integrity">
+          <summary>Controllo integrità del file</summary>
+          <p>Questo codice serve solo a capire se lo zip è arrivato intero. <b>Non è una firma</b>: chi può modificare questo sito può cambiare sia il file sia il codice, quindi non dimostra che l'app venga davvero da me.</p>
+          <span class="sha" id="sha">SHA-256: calcolo…</span>
+        </details>
       </div>
     </div>
   </section>
@@ -355,7 +365,7 @@
   fetch('download/SevenNotes-macOS.zip.sha256')
     .then(function (r) { return r.ok ? r.text() : Promise.reject(); })
     .then(function (t) { document.getElementById('sha').textContent = 'SHA-256: ' + t.trim(); })
-    .catch(function () { document.getElementById('sha').textContent = 'SHA-256 disponibile nel file .sha256 accanto allo zip'; });
+    .catch(function () { document.getElementById('sha').textContent = 'SHA-256 nel file .sha256 accanto allo zip'; });
 </script>
 </body>
 </html>
