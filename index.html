@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SevenNotes — note con AI per macOS</title>
+<meta name="description" content="SevenNotes: app di note per macOS con AI che scrive, effetti compilati e componenti trascinabili. Scarica la versione compilata.">
+<meta name="theme-color" content="#09080e">
+<link rel="icon" href="assets/icon.png">
+<style>
+  :root{
+    --void:#09080e;
+    --panel:#121020;
+    --stroke:rgba(255,255,255,.09);
+    --text:#f6f4ff;
+    --dim:#b3aec6;
+    --faint:#7d7891;
+    --violet:#9b6bff;
+    --cyan:#4de6f7;
+    --lime:#bafa85;
+    --pink:#ff6bb4;
+    --radius:22px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:var(--void);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Rounded","Segoe UI",system-ui,sans-serif;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  a{color:inherit}
+  .glow{
+    position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:
+      radial-gradient(900px 520px at 12% -8%, rgba(155,107,255,.28), transparent 62%),
+      radial-gradient(760px 460px at 92% 4%, rgba(77,230,247,.18), transparent 60%),
+      radial-gradient(700px 700px at 50% 105%, rgba(255,107,180,.10), transparent 60%);
+  }
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:0 24px}
+
+  /* nav */
+  nav{display:flex;align-items:center;gap:18px;padding:26px 0}
+  .brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:20px;letter-spacing:-.02em;text-decoration:none}
+  .brand img{width:38px;height:38px;border-radius:11px;box-shadow:0 8px 22px rgba(155,107,255,.4)}
+  nav .links{display:flex;gap:26px;margin-left:auto;font-size:14px;font-weight:600;color:var(--dim)}
+  nav .links a{text-decoration:none}
+  nav .links a:hover{color:var(--text)}
+  nav .cta{
+    margin-left:8px;padding:9px 16px;border-radius:999px;font-size:14px;font-weight:700;text-decoration:none;
+    background:rgba(255,255,255,.07);border:1px solid var(--stroke);
+  }
+  nav .cta:hover{background:rgba(255,255,255,.12)}
+
+  /* hero */
+  header.hero{padding:44px 0 30px;display:grid;grid-template-columns:1.05fr .95fr;gap:52px;align-items:center}
+  .pill{
+    display:inline-flex;align-items:center;gap:9px;
+    padding:7px 14px;border-radius:999px;font-size:13px;font-weight:700;
+    background:rgba(186,250,133,.1);border:1px solid rgba(186,250,133,.28);color:var(--lime);
+  }
+  .pill .dot{width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 12px var(--lime)}
+  h1{font-size:clamp(40px,5.4vw,66px);line-height:1.03;letter-spacing:-.045em;margin:20px 0 18px;font-weight:800}
+  h1 .grad{
+    background:linear-gradient(100deg,var(--violet),var(--cyan) 55%,var(--lime));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .lead{font-size:18px;color:var(--dim);max-width:33em;margin:0 0 26px}
+  .actions{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+  .btn{
+    display:inline-flex;align-items:center;gap:11px;
+    padding:16px 26px;border-radius:16px;font-size:16px;font-weight:800;text-decoration:none;
+    color:#100c1c;background:linear-gradient(100deg,var(--cyan),var(--violet));
+    box-shadow:0 14px 34px rgba(155,107,255,.34);
+    transition:transform .16s ease, box-shadow .16s ease;
+  }
+  .btn:hover{transform:translateY(-2px);box-shadow:0 18px 40px rgba(155,107,255,.45)}
+  .btn svg{width:20px;height:20px}
+  .btn.ghost{
+    background:rgba(255,255,255,.05);color:var(--text);border:1px solid var(--stroke);box-shadow:none;
+  }
+  .btn.ghost:hover{background:rgba(255,255,255,.1)}
+  .meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:18px;font-size:13px;color:var(--faint)}
+  .meta span{display:inline-flex;align-items:center;gap:7px}
+  .meta b{color:var(--dim);font-weight:700}
+
+  /* screenshot hero */
+  .shot{
+    border-radius:var(--radius);overflow:hidden;border:1px solid var(--stroke);
+    background:#0d0b16;box-shadow:0 40px 80px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.03);
+    transform:perspective(1400px) rotateY(-7deg) rotateX(2deg);
+  }
+  .shot img{display:block;width:100%;height:auto}
+  .shot .bar{
+    display:flex;gap:7px;padding:11px 14px;background:rgba(255,255,255,.04);
+    border-bottom:1px solid var(--stroke);
+  }
+  .shot .bar i{width:10px;height:10px;border-radius:50%;background:#3a3550}
+  .shot .bar i:first-child{background:#ff6b6b}.shot .bar i:nth-child(2){background:#ffd166}.shot .bar i:nth-child(3){background:#7bd88f}
+
+  /* sections */
+  section{padding:74px 0}
+  .eyebrow{font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--violet);margin:0 0 12px}
+  h2{font-size:clamp(28px,3.4vw,40px);letter-spacing:-.035em;margin:0 0 14px;font-weight:800}
+  .sub{color:var(--dim);max-width:36em;margin:0 0 38px;font-size:17px}
+
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .card{
+    padding:26px;border-radius:20px;background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.018));
+    border:1px solid var(--stroke);
+  }
+  .card .ico{
+    width:42px;height:42px;border-radius:12px;display:grid;place-items:center;margin-bottom:16px;
+    background:rgba(155,107,255,.14);border:1px solid rgba(155,107,255,.24);font-size:20px;
+  }
+  .card h3{margin:0 0 8px;font-size:17px;letter-spacing:-.01em}
+  .card p{margin:0;color:var(--dim);font-size:14.5px}
+  .card code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;color:var(--lime)}
+
+  /* gallery */
+  .gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+  figure{margin:0;border-radius:18px;overflow:hidden;border:1px solid var(--stroke);background:#0d0b16}
+  figure img{display:block;width:100%;height:auto}
+  figcaption{padding:12px 16px;font-size:13px;color:var(--faint);border-top:1px solid var(--stroke)}
+  .gallery .wide{grid-column:span 2}
+
+  /* install */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;counter-reset:step}
+  .step{position:relative;padding:26px 24px 24px 24px;border-radius:20px;background:var(--panel);border:1px solid var(--stroke)}
+  .step::before{
+    counter-increment:step;content:counter(step);
+    display:grid;place-items:center;width:34px;height:34px;border-radius:10px;margin-bottom:14px;
+    font-size:15px;font-weight:800;color:#100c1c;background:linear-gradient(135deg,var(--cyan),var(--violet));
+  }
+  .step h3{margin:0 0 8px;font-size:16px}
+  .step p{margin:0;color:var(--dim);font-size:14.5px}
+  kbd{
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;
+    padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.09);border:1px solid var(--stroke);
+  }
+  .note{
+    margin-top:18px;padding:18px 20px;border-radius:16px;font-size:14.5px;color:var(--dim);
+    background:rgba(255,209,102,.07);border:1px solid rgba(255,209,102,.22);
+  }
+  .note b{color:#ffd166}
+
+  /* download */
+  .download{
+    padding:44px;border-radius:28px;
+    background:
+      radial-gradient(600px 300px at 15% 0%, rgba(155,107,255,.22), transparent 65%),
+      radial-gradient(500px 260px at 90% 100%, rgba(77,230,247,.16), transparent 65%),
+      var(--panel);
+    border:1px solid var(--stroke);
+    display:grid;grid-template-columns:1.1fr .9fr;gap:34px;align-items:center;
+  }
+  .download h2{margin-bottom:10px}
+  .download p{color:var(--dim);margin:0 0 22px}
+  .facts{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:14px}
+  .facts li{display:flex;justify-content:space-between;gap:16px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.06)}
+  .facts li:last-child{border-bottom:none;padding-bottom:0}
+  .facts span{color:var(--faint)}
+  .facts b{font-weight:700}
+  .sha{
+    display:block;margin-top:16px;padding:12px 14px;border-radius:12px;background:rgba(0,0,0,.35);
+    border:1px solid var(--stroke);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:11.5px;line-height:1.5;color:var(--dim);word-break:break-all;
+  }
+
+  footer{padding:44px 0 60px;border-top:1px solid rgba(255,255,255,.06);color:var(--faint);font-size:13.5px;display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between}
+  footer a{color:var(--dim);text-decoration:none}
+  footer a:hover{color:var(--text)}
+
+  @media (max-width:900px){
+    header.hero{grid-template-columns:1fr;gap:38px;padding-top:22px}
+    .shot{transform:none}
+    .grid,.steps{grid-template-columns:1fr 1fr}
+    .download{grid-template-columns:1fr;padding:30px}
+    nav .links{display:none}
+  }
+  @media (max-width:620px){
+    .grid,.steps,.gallery{grid-template-columns:1fr}
+    .gallery .wide{grid-column:span 1}
+    section{padding:54px 0}
+    .wrap{padding:0 18px}
+  }
+</style>
+</head>
+<body>
+<div class="glow" aria-hidden="true"></div>
+
+<div class="wrap">
+  <nav>
+    <a class="brand" href="#top"><img src="assets/icon.png" alt="">SevenNotes</a>
+    <div class="links">
+      <a href="#funzioni">Funzioni</a>
+      <a href="#galleria">Schermate</a>
+      <a href="#installare">Come si installa</a>
+    </div>
+    <a class="cta" href="#scaricare">Scarica</a>
+  </nav>
+
+  <header class="hero" id="top">
+    <div>
+      <div class="pill"><span class="dot"></span>macOS 14 o successivo · Apple Silicon</div>
+      <h1>Appunti, ma con i <span class="grad">superpoteri</span>.</h1>
+      <p class="lead">
+        SevenNotes è un'app di note per Mac: scrivi, chiedi all'AI di scrivere per te,
+        aggiungi effetti animati e trascina dentro componenti già pronti. Ogni nota è un file tuo, salvato sul computer.
+      </p>
+      <div class="actions">
+        <a class="btn" href="download/SevenNotes-macOS.zip" download>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>
+          Scarica per Mac
+        </a>
+        <a class="btn ghost" href="#funzioni">Guarda cosa sa fare</a>
+      </div>
+      <div class="meta">
+        <span><b>Versione</b> 7.0</span>
+        <span><b>Peso</b> 1,9 MB</span>
+        <span><b>Prezzo</b> gratis</span>
+      </div>
+    </div>
+    <div class="shot">
+      <div class="bar" aria-hidden="true"><i></i><i></i><i></i></div>
+      <img src="assets/editor.jpg" alt="L'editor di SevenNotes con una nota e i componenti trascinati" width="1700" height="1049">
+    </div>
+  </header>
+
+  <section id="funzioni">
+    <p class="eyebrow">Cosa sa fare</p>
+    <h2>Sei cose che rendono le note diverse</h2>
+    <p class="sub">Niente fronzoli: ogni funzione nasce per farti scrivere più in fretta e divertirti di più mentre lo fai.</p>
+    <div class="grid">
+      <div class="card">
+        <div class="ico">✍️</div>
+        <h3>L'AI scrive con te</h3>
+        <p>Chiedi in italiano “scrivimi una nota sui dinosauri” e la nota appare già pronta. Puoi anche far riassumere o migliorare quello che hai scritto.</p>
+      </div>
+      <div class="card">
+        <div class="ico">🌊</div>
+        <h3>Effetti veri, compilati</h3>
+        <p>Ogni sfondo animato nasce da un piccolo linguaggio compilato in bytecode: <code>.eec</code>. Non è un video, è codice che gira.</p>
+      </div>
+      <div class="card">
+        <div class="ico">🧩</div>
+        <h3>Note Components</h3>
+        <p>Checklist, callout, citazioni, tabelle. Li crei con l'AI e li trascini nella nota con il mouse, dove vuoi.</p>
+      </div>
+      <div class="card">
+        <div class="ico">📄</div>
+        <h3>Una nota, un file</h3>
+        <p>Le note sono file <code>.enf</code>; con effetto o componenti diventano <code>.enaef</code>. Copiali, spostali, mandali a un amico.</p>
+      </div>
+      <div class="card">
+        <div class="ico">✅</div>
+        <h3>Le spunte restano</h3>
+        <p>Metti la spunta a una checklist, chiudi l'app e riapri: è ancora lì. Tutto viene salvato mentre scrivi.</p>
+      </div>
+      <div class="card">
+        <div class="ico">🔒</div>
+        <h3>I tuoi dati restano tuoi</h3>
+        <p>Le note vivono nella tua cartella personale del Mac. L'AI passa da un servizio protetto: nessuna chiave dentro l'app.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="galleria">
+    <p class="eyebrow">Dentro l'app</p>
+    <h2>Com'è fatta</h2>
+    <p class="sub">Scura, colorata, senza distrazioni. Ecco qualche schermata vera, presa dalla versione che scarichi qui.</p>
+    <div class="gallery">
+      <figure class="wide">
+        <img src="assets/effect.jpg" alt="Una nota con lo sfondo animato dell'effetto" loading="lazy">
+        <figcaption>Una nota con effetto: lo sfondo è disegnato dal codice compilato, non da un'immagine.</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/components.jpg" alt="La libreria dei componenti" loading="lazy">
+        <figcaption>La libreria dei componenti, creata con l'AI e salvata in <code>.ecc</code>.</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/ai.jpg" alt="La finestra per generare contenuti con l'AI" loading="lazy">
+        <figcaption>Chiedi in italiano e l'AI prepara note, effetti o componenti.</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/effects.jpg" alt="La libreria degli effetti" loading="lazy">
+        <figcaption>Gli effetti pronti: ognuno è un programma compilato.</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/menu.jpg" alt="Il menu iniziale di SevenNotes" loading="lazy">
+        <figcaption>Il menu iniziale, per partire subito con una nota nuova.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="installare">
+    <p class="eyebrow">Primo avvio</p>
+    <h2>Come si installa</h2>
+    <p class="sub">Ci vogliono trenta secondi. L'app non passa dall'App Store, quindi il Mac chiede il permesso la prima volta: è normale.</p>
+    <div class="steps">
+      <div class="step">
+        <h3>Scarica e scompatta</h3>
+        <p>Apri il file <kbd>SevenNotes-macOS.zip</kbd>: il Mac crea la cartella con l'app dentro.</p>
+      </div>
+      <div class="step">
+        <h3>Trascina in Applicazioni</h3>
+        <p>Sposta <kbd>SevenNotes</kbd> nella cartella <kbd>Applicazioni</kbd>, così resta sempre a portata di clic.</p>
+      </div>
+      <div class="step">
+        <h3>Apri con il tasto destro</h3>
+        <p>Click destro sull'app → <b>Apri</b> → <b>Apri</b>. Solo la prima volta: dopo si apre normalmente.</p>
+      </div>
+    </div>
+    <div class="note">
+      <b>Il Mac dice “sviluppatore non identificato”?</b> Succede perché l'app è firmata in locale e non con un certificato Apple a pagamento.
+      In alternativa, dal Terminale: <kbd>xattr -dr com.apple.quarantine /Applications/SevenNotes.app</kbd>
+    </div>
+  </section>
+
+  <section id="scaricare">
+    <div class="download">
+      <div>
+        <p class="eyebrow">Download</p>
+        <h2>Prendi SevenNotes 7.0</h2>
+        <p>Compilata per Apple Silicon, macOS 14 Sonoma o successivo. Nessuna installazione complicata, nessun account da creare.</p>
+        <a class="btn" href="download/SevenNotes-macOS.zip" download>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>
+          Scarica SevenNotes.zip
+        </a>
+      </div>
+      <div>
+        <ul class="facts">
+          <li><span>Versione</span><b>7.0 (build 7)</b></li>
+          <li><span>Sistema</span><b>macOS 14+</b></li>
+          <li><span>Processore</span><b>Apple Silicon</b></li>
+          <li><span>Dimensione</span><b>1,9 MB</b></li>
+          <li><span>Aggiornato</span><b>27 novembre 2026</b></li>
+        </ul>
+        <span class="sha" id="sha">SHA-256: calcolo…</span>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>SevenNotes · fatto con SwiftUI, per Mac.</span>
+    <span>Le note restano in <a href="#installare">~/Library/Application Support/EasyNote7</a></span>
+  </footer>
+</div>
+
+<script>
+  // Mostra il checksum dello zip accanto al pulsante, così si può verificare il download.
+  fetch('download/SevenNotes-macOS.zip.sha256')
+    .then(function (r) { return r.ok ? r.text() : Promise.reject(); })
+    .then(function (t) { document.getElementById('sha').textContent = 'SHA-256: ' + t.trim(); })
+    .catch(function () { document.getElementById('sha').textContent = 'SHA-256 disponibile nel file .sha256 accanto allo zip'; });
+</script>
+</body>
+</html>
